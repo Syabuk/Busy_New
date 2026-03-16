@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Статус занятости</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 30px;
+        text-align: center;
+        width: 100%;
+        max-width: 600px;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 1.5rem;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        margin-right: 10px;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .status-text {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #333;
+        margin: 15px 0;
+        padding: 15px;
+        border-radius: 10px;
+        background: #f8f9fa;
+      }
+
+      .gif-container {
+        margin: 20px 0;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        /* Картинка занимает 30% высоты viewport */
+        height: 30vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f0f0;
+      }
+
+      .gif-container img,
+      .gif-container video {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+      }
+
+      .updated-at {
+        color: #666;
+        font-size: 0.85rem;
+        margin-top: 15px;
+      }
+
+      .admin-link {
+        display: inline-block;
+        margin-top: 15px;
+        color: #667eea;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: color 0.3s;
+      }
+
+      .admin-link:hover {
+        color: #764ba2;
+      }
+
+      .loading {
+        color: #666;
+        font-size: 1.1rem;
+        padding: 40px;
+      }
+
+      .error {
+        color: #dc3545;
+        padding: 20px;
+        background: #f8d7da;
+        border-radius: 10px;
+        margin: 20px 0;
+      }
+
+      /* Адаптивность для планшетов */
+      @media (max-width: 1024px) and (min-width: 768px) {
+        .container {
+          padding: 25px;
+          max-width: 500px;
+        }
+
+        h1 {
+          font-size: 1.4rem;
+        }
+
+        .status-text {
+          font-size: 1.8rem;
+        }
+
+        .gif-container {
+          height: 30vh;
+        }
+      }
+
+      /* Адаптивность для мобильных */
+      @media (max-width: 767px) {
+        body {
+          padding: 10px;
+        }
+
+        .container {
+          padding: 20px;
+          border-radius: 15px;
+        }
+
+        h1 {
+          font-size: 1.3rem;
+        }
+
+        .status-text {
+          font-size: 1.5rem;
+          padding: 12px;
+        }
+
+        .gif-container {
+          height: 25vh;
+          margin: 15px 0;
+        }
+
+        .updated-at {
+          font-size: 0.75rem;
+        }
+      }
+
+      /* Портретная ориентация планшета */
+      @media (max-width: 768px) and (min-height: 700px) {
+        .gif-container {
+          height: 35vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📊 Статус занятости</h1>
+
+      <div id="content">
+        <div class="loading">Загрузка статуса...</div>
+      </div>
+
+      <a href="/admin" class="admin-link">🔐 Админка</a>
+    </div>
+
+    <script>
+      async function loadStatus() {
+        const contentDiv = document.getElementById("content");
+
+        try {
+          const response = await fetch("/api/status");
+          if (!response.ok) throw new Error("Ошибка загрузки");
+
+          const data = await response.json();
+
+          const statusColors = {
+            Свободен: "#28a745",
+            Занят: "#dc3545",
+            "На встрече": "#ffc107",
+            Обед: "#fd7e14",
+            Перерыв: "#17a2b8",
+            Отпуск: "#6f42c1",
+          };
+
+          const color = statusColors[data.status] || "#6c757d";
+          const formattedDate = new Date(data.updated_at).toLocaleString(
+            "ru-RU",
+          );
+
+          // Проверка типа файла (GIF или видео)
+          const isVideo =
+            data.gif_url.endsWith(".mp4") || data.gif_url.endsWith(".webm");
+          const mediaElement = isVideo
+            ? `<video src="${data.gif_url}" autoplay loop muted playsinline></video>`
+            : `<img src="${data.gif_url}" alt="Status GIF">`;
+
+          contentDiv.innerHTML = `
+                    <div class="status-text" style="color: ${color}; border: 3px solid ${color};">
+                        <span class="status-indicator" style="background: ${color};"></span>
+                        ${data.status}
+                    </div>
+                    
+                    <div class="gif-container">
+                        ${mediaElement}
+                    </div>
+                    
+                    <div class="updated-at">
+                        🕐 Обновлено: ${formattedDate}
+                    </div>
+                `;
+
+          // Автообновление каждые 30 секунд
+          setTimeout(loadStatus, 30000);
+        } catch (error) {
+          contentDiv.innerHTML = `
+                    <div class="error">
+                        ⚠️ Ошибка загрузки статуса<br>
+                        <small>${error.message}</small>
+                    </div>
+                `;
+          setTimeout(loadStatus, 5000);
+        }
+      }
+
+      // Загрузка при старте
+      loadStatus();
+    </script>
+  </body>
+</html>

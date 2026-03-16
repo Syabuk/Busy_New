@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Админка - Статус занятости</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #232526 0%, #414345 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 30px;
+        max-width: 600px;
+        width: 100%;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 1.6rem;
+        text-align: center;
+      }
+
+      .subtitle {
+        color: #666;
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      /* Login Form */
+      .login-form {
+        display: block;
+      }
+
+      .login-form.hidden {
+        display: none;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      label {
+        display: block;
+        color: #333;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+      }
+
+      .btn-secondary {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        color: white;
+        margin-top: 10px;
+      }
+
+      /* Admin Panel */
+      .admin-panel {
+        display: none;
+      }
+
+      .admin-panel.visible {
+        display: block;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .status-btn {
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        background: white;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        text-align: center;
+      }
+
+      .status-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .status-btn.active {
+        border-color: currentColor;
+        color: white;
+      }
+
+      .status-btn[data-status="free"] {
+        color: #28a745;
+      }
+      .status-btn[data-status="busy"] {
+        color: #dc3545;
+      }
+      .status-btn[data-status="meeting"] {
+        color: #ffc107;
+      }
+      .status-btn[data-status="lunch"] {
+        color: #fd7e14;
+      }
+      .status-btn[data-status="break"] {
+        color: #17a2b8;
+      }
+      .status-btn[data-status="vacation"] {
+        color: #6f42c1;
+      }
+
+      .status-btn[data-status="free"].active {
+        background: #28a745;
+      }
+      .status-btn[data-status="busy"].active {
+        background: #dc3545;
+      }
+      .status-btn[data-status="meeting"].active {
+        background: #ffc107;
+      }
+      .status-btn[data-status="lunch"].active {
+        background: #fd7e14;
+      }
+      .status-btn[data-status="break"].active {
+        background: #17a2b8;
+      }
+      .status-btn[data-status="vacation"].active {
+        background: #6f42c1;
+      }
+
+      .custom-options {
+        background: #f8f9fa;
+        padding: 18px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+      }
+
+      .current-status {
+        background: #e8f4fd;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        border-left: 4px solid #667eea;
+      }
+
+      .current-status h3 {
+        color: #333;
+        margin-bottom: 5px;
+        font-size: 1rem;
+      }
+
+      .current-status p {
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      .message {
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        text-align: center;
+        font-size: 0.95rem;
+      }
+
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 15px;
+        color: #667eea;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      /* Загрузка файла */
+      .file-upload {
+        border: 2px dashed #667eea;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: #f8f9fa;
+        margin-bottom: 15px;
+      }
+
+      .file-upload:hover {
+        border-color: #764ba2;
+        background: #e8f4fd;
+      }
+
+      .file-upload input[type="file"] {
+        display: none;
+      }
+
+      .file-upload-label {
+        color: #667eea;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .file-upload-label:hover {
+        color: #764ba2;
+      }
+
+      .file-name {
+        margin-top: 10px;
+        color: #28a745;
+        font-size: 0.9rem;
+      }
+
+      .preview-container {
+        margin-top: 15px;
+        max-width: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+        display: none;
+      }
+
+      .preview-container img,
+      .preview-container video {
+        max-width: 100%;
+        max-height: 150px;
+        border-radius: 10px;
+      }
+
+      /* Адаптивность для планшетов */
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 1.4rem;
+        }
+
+        .status-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+
+        .status-btn {
+          padding: 10px;
+          font-size: 0.9rem;
+        }
+      }
+
+      /* Адаптивность для мобильных */
+      @media (max-width: 480px) {
+        body {
+          padding: 10px;
+        }
+
+        .container {
+          padding: 15px;
+          border-radius: 15px;
+        }
+
+        h1 {
+          font-size: 1.3rem;
+        }
+
+        .status-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🔐 Админка</h1>
+      <p class="subtitle">Управление статусом занятости</p>
+
+      <!-- Форма входа -->
+      <div class="login-form" id="loginForm">
+        <div id="loginMessage"></div>
+
+        <div class="form-group">
+          <label for="password">Пароль:</label>
+          <input type="password" id="password" placeholder="Введите пароль" />
+        </div>
+
+        <button class="btn btn-primary" onclick="login()">Войти</button>
+      </div>
+
+      <!-- Панель администратора -->
+      <div class="admin-panel" id="adminPanel">
+        <div id="adminMessage"></div>
+
+        <div class="current-status">
+          <h3>Текущий статус:</h3>
+          <p id="currentStatusText">Загрузка...</p>
+        </div>
+
+        <label>Выберите статус:</label>
+        <div class="status-grid">
+          <button
+            class="status-btn"
+            data-status="free"
+            onclick="selectStatus('free')"
+          >
+            🟢 Свободен
+          </button>
+          <button
+            class="status-btn"
+            data-status="busy"
+            onclick="selectStatus('busy')"
+          >
+            🔴 Занят
+          </button>
+          <button
+            class="status-btn"
+            data-status="meeting"
+            onclick="selectStatus('meeting')"
+          >
+            🟡 На встрече
+          </button>
+          <button
+            class="status-btn"
+            data-status="lunch"
+            onclick="selectStatus('lunch')"
+          >
+            🟠 Обед
+          </button>
+          <button
+            class="status-btn"
+            data-status="break"
+            onclick="selectStatus('break')"
+          >
+            🔵 Перерыв
+          </button>
+          <button
+            class="status-btn"
+            data-status="vacation"
+            onclick="selectStatus('vacation')"
+          >
+            🟣 Отпуск
+          </button>
+        </div>
+
+        <div class="custom-options">
+          <div class="form-group">
+            <label for="customStatus">Свой статус (необязательно):</label>
+            <input
+              type="text"
+              id="customStatus"
+              placeholder="Например: В отъезде"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Загрузить GIF с компьютера:</label>
+            <label class="file-upload" for="gifFile">
+              <input
+                type="file"
+                id="gifFile"
+                accept=".gif,.mp4,.webm"
+                onchange="handleFileSelect(event)"
+              />
+              <span class="file-upload-label"
+                >📁 Выберите файл (GIF, MP4, WebM)</span
+              >
+            </label>
+            <div id="fileName" class="file-name"></div>
+            <div id="previewContainer" class="preview-container"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="customGif">Или URL GIF (необязательно):</label>
+            <input
+              type="text"
+              id="customGif"
+              placeholder="https://..."
+              oninput="clearFileInput()"
+            />
+          </div>
+        </div>
+
+        <button class="btn btn-success" onclick="updateStatus()">
+          💾 Сохранить статус
+        </button>
+
+        <a href="/" class="back-link">← На главную</a>
+      </div>
+    </div>
+
+    <script>
+      let apiKey = null;
+      let selectedStatusId = null;
+      let selectedFile = null;
+
+      // Проверка сохранённого API ключа
+      window.onload = function () {
+        const savedKey = localStorage.getItem("busyApiKey");
+        if (savedKey) {
+          apiKey = savedKey;
+          showAdminPanel();
+          loadCurrentStatus();
+        }
+      };
+
+      // Логин
+      async function login() {
+        const password = document.getElementById("password").value;
+        const messageDiv = document.getElementById("loginMessage");
+
+        if (!password) {
+          messageDiv.innerHTML =
+            '<div class="message error">Введите пароль</div>';
+          return;
+        }
+
+        try {
+          const formData = new FormData();
+          formData.append("password", password);
+
+          const response = await fetch("/api/admin/login", {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            apiKey = data.api_key;
+            localStorage.setItem("busyApiKey", apiKey);
+            messageDiv.innerHTML =
+              '<div class="message success">Успешный вход!</div>';
+            setTimeout(showAdminPanel, 500);
+          } else {
+            messageDiv.innerHTML = `<div class="message error">${data.detail}</div>`;
+          }
+        } catch (error) {
+          messageDiv.innerHTML = `<div class="message error">Ошибка: ${error.message}</div>`;
+        }
+      }
+
+      // Показать панель админки
+      function showAdminPanel() {
+        document.getElementById("loginForm").classList.add("hidden");
+        document.getElementById("adminPanel").classList.add("visible");
+      }
+
+      // Загрузка текущего статуса
+      async function loadCurrentStatus() {
+        try {
+          const response = await fetch("/api/status");
+          const data = await response.json();
+          document.getElementById("currentStatusText").textContent =
+            data.status;
+        } catch (error) {
+          document.getElementById("currentStatusText").textContent =
+            "Ошибка загрузки";
+        }
+      }
+
+      // Выбор статуса
+      function selectStatus(statusId) {
+        selectedStatusId = statusId;
+
+        document.querySelectorAll(".status-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        document
+          .querySelector(`[data-status="${statusId}"]`)
+          .classList.add("active");
+      }
+
+      // Обработка выбора файла
+      function handleFileSelect(event) {
+        const file = event.target.files[0];
+        const fileNameDiv = document.getElementById("fileName");
+        const previewContainer = document.getElementById("previewContainer");
+
+        if (file) {
+          selectedFile = file;
+          fileNameDiv.textContent = `📄 ${file.name}`;
+
+          // Предпросмотр
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const isVideo =
+              file.name.endsWith(".mp4") || file.name.endsWith(".webm");
+            if (isVideo) {
+              previewContainer.innerHTML = `<video src="${e.target.result}" autoplay loop muted></video>`;
+            } else {
+              previewContainer.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+            }
+            previewContainer.style.display = "block";
+          };
+          reader.readAsDataURL(file);
+
+          // Очистка URL поля
+          document.getElementById("customGif").value = "";
+        }
+      }
+
+      // Очистка выбора файла при вводе URL
+      function clearFileInput() {
+        selectedFile = null;
+        document.getElementById("gifFile").value = "";
+        document.getElementById("fileName").textContent = "";
+        document.getElementById("previewContainer").style.display = "none";
+      }
+
+      // Обновление статуса
+      async function updateStatus() {
+        const messageDiv = document.getElementById("adminMessage");
+        const customStatus = document.getElementById("customStatus").value;
+        const customGif = document.getElementById("customGif").value;
+
+        if (!selectedStatusId) {
+          messageDiv.innerHTML =
+            '<div class="message error">Выберите статус</div>';
+          return;
+        }
+
+        try {
+          const formData = new FormData();
+          formData.append("status_id", selectedStatusId);
+          if (customStatus) formData.append("custom_status", customStatus);
+          if (customGif) formData.append("custom_gif", customGif);
+          if (selectedFile) formData.append("gif_file", selectedFile);
+
+          const response = await fetch("/api/admin/status", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            messageDiv.innerHTML =
+              '<div class="message success">✅ Статус обновлён!</div>';
+            loadCurrentStatus();
+            // Очистка полей
+            document.getElementById("customStatus").value = "";
+            document.getElementById("customGif").value = "";
+            document.getElementById("gifFile").value = "";
+            document.getElementById("fileName").textContent = "";
+            document.getElementById("previewContainer").style.display = "none";
+            selectedFile = null;
+          } else {
+            messageDiv.innerHTML = `<div class="message error">${data.detail}</div>`;
+          }
+        } catch (error) {
+          messageDiv.innerHTML = `<div class="message error">Ошибка: ${error.message}</div>`;
+        }
+      }
+
+      // Enter для логина
+      document
+        .getElementById("password")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") login();
+        });
+    </script>
+  </body>
+</html>
